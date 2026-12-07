@@ -1,2 +1,4 @@
 {% set height_limit = [asset.max_height_mm, report.image_height_limit_mm]|min if asset.max_height_mm is not none else report.image_height_limit_mm %}
-<figure class="report-image" style="width: {{ asset.width_percent }}%"><img src="{{ asset.source|image_uri(asset.frame, true) }}" alt="{{ (asset.alt or asset.caption)|ui }}" style="max-height: {{ height_limit }}mm">{% if asset.caption %}<figcaption>{{ asset.caption|ui }}</figcaption>{% endif %}</figure>
+{% set original = asset.source|image_uri(asset.frame, true) %}
+{% set printed = print_image(original, (report.presentation.dimensions_mm[0] - 32) * asset.width_percent / 100, height_limit) %}
+<figure class="report-image" style="width: {{ asset.width_percent }}%"><img{% if printed != original %} class="screen-artwork"{% endif %} src="{{ original }}" alt="{{ (asset.alt or asset.caption)|ui }}" style="max-height: {{ height_limit }}mm">{% if printed != original %}<img class="print-artwork" src="{{ printed }}" alt="{{ (asset.alt or asset.caption)|ui }}" style="max-height: {{ height_limit }}mm">{% endif %}{% if asset.caption %}<figcaption>{{ asset.caption|ui }}</figcaption>{% endif %}</figure>

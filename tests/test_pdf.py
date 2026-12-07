@@ -15,8 +15,17 @@ def pdf(report):
     return pymupdf.open(stream=ReportRenderer().render_pdf(report), filetype="pdf")
 
 
+def test_package_rejects_an_unexpected_pdf_transparency_group(reports, monkeypatch):
+    from smd_reports import ReportRenderError
+
+    renderer = ReportRenderer()
+    monkeypatch.setattr(renderer, "render_html", lambda *args, **kwargs: '<p style="opacity:.5">X')
+    with pytest.raises(ReportRenderError, match="transparency group"):
+        renderer.render_pdf(reports["generic"])
+
+
 def footer_images(page):
-    return [rect for rect in page.search_for("PLACEHOLDER") if rect.y0 > page.rect.height - 110]
+    return [info for info in page.get_image_info() if info["bbox"][1] > page.rect.height - 110]
 
 
 @pytest.mark.parametrize("name", ["coyote3-dna", "genexus", "cll-genie-positive", "pgx"])
@@ -296,12 +305,15 @@ def test_cnv_overview_has_its_own_page_between_summary_and_details(
     summary_page = next(i for i, text in enumerate(texts) if conclusion in text)
     detail_title = details["record_titles"][0]
     detail_page = next(i for i, text in enumerate(texts) if detail_title in text)
-    plot_marker = "SYNTHETIC COPY-NUMBER PROFILE"
+    plot_pages = [
+        i
+        for i, page in enumerate(document)
+        if any(image["bbox"][2] - image["bbox"][0] > 200 for image in page.get_image_info())
+    ]
     if include_profile:
-        profile_page = next(i for i, text in enumerate(texts) if plot_marker in text)
+        (profile_page,) = plot_pages
         assert profile_page == summary_page + 1
         assert detail_page == profile_page + 1
-        assert plot_marker not in texts[0]
         assert conclusion not in texts[profile_page]
         assert detail_title not in texts[profile_page]
         heading = (
@@ -318,7 +330,7 @@ def test_cnv_overview_has_its_own_page_between_summary_and_details(
         for block in page.get_text("blocks"):
             assert block[0] >= 40 and block[2] <= page.rect.width - 39
     else:
-        assert all(plot_marker not in text for text in texts)
+        assert not plot_pages
         assert detail_page == summary_page + 1
 
 

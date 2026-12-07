@@ -2,6 +2,7 @@
 
 import logging
 import re
+from functools import lru_cache
 from html import escape, unescape
 from importlib.resources import files
 
@@ -232,6 +233,18 @@ def image_uri(context, value, frame=0, plot=False):
 
     formats = context["report"].presentation.accepted_image_formats if plot else None
     return prepare_image(value, frame=frame, accepted_formats=formats)
+
+
+def _check_pdf_groups(document, pdf):
+    """Raise a rendering error if WeasyPrint emits a transparency group."""
+    for obj in pdf.objects:
+        properties = getattr(obj, "extra", obj)
+        if isinstance(properties, dict):
+            group = properties.get("Group", {})
+            if properties.get("S") == "/Transparency" or (
+                isinstance(group, dict) and group.get("S") == "/Transparency"
+            ):
+                raise ReportRenderError("The PDF renderer produced a transparency group.")
 
 
 def _compact_tables(report, theme):
@@ -478,6 +491,8 @@ class ReportRenderer:
                 artwork.extend(image.source for image in section.images)
                 if section.kind == "image":
                     artwork.append(section.source)
+            from .print_artwork import print_image
+
             html = self.environment.get_template("clinical.html").render(
                 report=report,
                 layout=layout,
@@ -486,6 +501,7 @@ class ReportRenderer:
                 screen_css=assets.joinpath("screen.css").read_text(encoding="utf-8"),
                 anchors=_section_anchors(report),
                 fonts=fonts,
+                print_image=lru_cache(maxsize=32)(print_image),
                 svg_fonts=svg_font_css(artwork, fonts),
                 compact_tables=_compact_tables(report, palette),
             )
@@ -533,7 +549,9 @@ class ReportRenderer:
         html = self.render_html(report, theme=theme)
         try:
             fetcher = _offline_url_fetcher()
-            result = HTML(string=html, url_fetcher=fetcher).write_pdf(custom_metadata=True)
+            result = HTML(string=html, url_fetcher=fetcher).write_pdf(
+                custom_metadata=True, finisher=_check_pdf_groups
+            )
             # WeasyPrint can continue after a failed fetch; do not return an incomplete report.
             if fetcher.failed:
                 raise ReportRenderError(

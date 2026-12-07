@@ -109,7 +109,8 @@ HTML(filename=sys.argv[1]).write_pdf(sys.argv[2], custom_metadata=True)
     pdf = pymupdf.open(output)
     text = "\n".join(page.get_text() for page in pdf)
     assert "SYNTHETIC-001" in text
-    assert "PLACEHOLDER" in text
+    assert all(page.get_images() for page in pdf)
+    assert all("/S /Transparency" not in pdf.xref_object(i) for i in range(1, pdf.xref_length()))
 
 
 @pytest.mark.parametrize("value", [True, False, 0, 1, 0.0, 1.25, "0", None, {"en": "Text"}])

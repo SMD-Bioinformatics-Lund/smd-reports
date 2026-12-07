@@ -29,6 +29,7 @@ dependencies = [
   "Markdown>=3.10.3,<4",
   "bleach>=6.4,<7",
   "defusedxml>=0.7.1,<1",
+  "resvg-py==0.5.0",
   "Pillow>=12.3,<14",
   "tinycss2>=1.5.1,<2",
   "fonttools>=4.65,<5",

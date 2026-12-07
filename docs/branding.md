@@ -78,7 +78,7 @@ CNV plot from `examples/assets/`.
 
 ### Self-contained SVG
 
-SVG artwork is embedded unchanged, including its colours, text, static CSS and fonts.
+Screen HTML embeds the original SVG artwork, including its colours, text, static CSS and fonts.
 Supported content includes `<style>` rules, `@font-face`, plain metadata, RDF/Dublin Core,
 Creative Commons/XMP metadata, and Inkscape/Sodipodi editor metadata. CSS presentation
 properties, inline styles and local fragment references such as `fill: url(#gradient)`
@@ -89,14 +89,14 @@ Embed fonts with `src: url("data:font/woff2;base64,...") format("woff2")`. The p
 checks base64 encoding, WOFF2 headers, compressed contents and OpenType tables. Each font
 is limited to 2 MiB compressed and 16 MiB expanded; fonts containing SVG glyph documents
 are unsupported. External fonts and `local()` font sources are rejected. Without an
-embedded font, SVG text uses fonts installed on the conversion machine.
+embedded font, the print image uses fonts installed where the HTML is generated.
 
-Original SVG bytes and inert metadata values are retained. Validated font-face rules are also included in the HTML
-stylesheet for converters that do not load font-face rules inside SVG images, including
-WeasyPrint 63. This keeps embedded typography available when converting the HTML elsewhere, without
-rasterizing the artwork. Only artwork displayed by the selected layout contributes font
-definitions. Use distinct artwork font-family names: conflicting definitions
-between artwork and report fonts produce an error instead of changing report typography.
+Print uses opaque copies of logos and plots. SVGs are drawn onto white at up to 600 dpi
+for the available space, with a maximum of 4096 pixels per side. Embedded SVG fonts are
+loaded during this step. Raster images with transparency are composited onto white at
+their original resolution. These copies travel with the HTML for offline printing.
+Report text and table values remain selectable. Text within a printed image is part
+of the image. Use distinct artwork font-family names to avoid conflicts with report fonts.
 
 Scripts, event handlers, animation, `foreignObject`, embedded images/documents, external
 network/file references, DTDs, entities and XML processing instructions are rejected.

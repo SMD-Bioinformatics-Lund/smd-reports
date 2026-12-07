@@ -27,7 +27,7 @@ An optional regression reads external SVG artwork without copying it into the re
 SMD_REPORTS_REFERENCE_SVG=/path/to/accreditation.svg python -m pytest tests/test_svg.py -q
 ```
 
-This checks JSON loading, unchanged embedded artwork, HTML and real vector PDF output.
+This checks JSON loading, original screen artwork, selectable PDF text and opaque print images.
 The regular tests use synthetic artwork and bundled fonts, with no institutional marks.
 
 Use `-n 2` for two test workers, or omit it when debugging a single process. The

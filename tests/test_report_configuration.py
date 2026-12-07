@@ -258,3 +258,19 @@ def test_header_separator_can_be_disabled_without_hiding_branding(payloads, load
     assert '<div class="report-brand-rule"' not in html
     assert '<div class="report-product-brand">' in html
     assert 'class="center-logo"' in html
+
+
+def test_printed_header_separator_has_no_gradient(reports):
+    weasyprint = pytest.importorskip("weasyprint")
+    from smd_reports.rendering import _offline_url_fetcher
+
+    html = ReportRenderer().render_html(reports["coyote3-dna"])
+    document = weasyprint.HTML(string=html, url_fetcher=_offline_url_fetcher()).render()
+    for page in document.pages:
+        rule = next(
+            box
+            for box in page._page_box.descendants()
+            if box.element is not None and box.element.get("class") == "report-brand-rule"
+        )
+        assert rule.style["background_image"] == (("none", None),)
+        assert rule.style["background_color"].alpha == 1

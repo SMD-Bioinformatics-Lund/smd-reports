@@ -98,3 +98,20 @@ def test_invalid_raster_data_fails_validation(payloads, load, mismatched_mime):
     ]
     with pytest.raises(ValidationError):
         load(data)
+
+
+def test_translucent_plot_prints_on_white_and_retains_original_screen_alpha(payloads, load):
+    buffer = io.BytesIO()
+    original = Image.new("RGBA", (2, 1))
+    original.putdata([(0, 0, 0, 0), (255, 0, 0, 128)])
+    original.save(buffer, format="PNG")
+    uri = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
+    data = payloads["generic"]
+    data["sections"] = [{"key": "plot", "kind": "image", "source": uri}]
+    html = ReportRenderer().render_html(load(data))
+    assert uri in html
+    encoded = re.search(r'class="print-artwork" src="data:image/png;base64,([^"]+)', html)[1]
+    with Image.open(io.BytesIO(base64.b64decode(encoded))) as image:
+        assert image.mode == "RGB"
+        assert image.getpixel((0, 0)) == (255, 255, 255)
+        assert image.getpixel((1, 0)) == (255, 127, 127)

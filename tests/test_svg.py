@@ -84,46 +84,30 @@ def test_styles_fonts_and_original_artwork_survive_loading_and_html(payloads, ar
     assert ReportRenderer().render_html(restored) == html
 
 
-def test_woff2_is_embedded_in_real_pdf_and_all_fetches_are_data(payloads, artwork, monkeypatch):
+def test_embedded_artwork_prints_without_transparency(payloads, artwork):
     weasyprint = pytest.importorskip("weasyprint")
     pymupdf = pytest.importorskip("pymupdf")
-    from urllib.request import HTTPRedirectHandler
+    from io import BytesIO
 
-    from weasyprint.urls import URLFetcher
+    from PIL import Image
 
-    original = URLFetcher.fetch
-    fetched = []
-
-    def fetch(self, url, **kwargs):
-        assert url.startswith("data:"), url
-        assert self._allowed_protocols == {"data"}
-        assert not any(isinstance(handler, HTTPRedirectHandler) for handler in self.handlers)
-        fetched.append(url)
-        return original(self, url, **kwargs)
-
-    monkeypatch.setattr(URLFetcher, "fetch", fetch)
-    report = report_with_artwork(payloads, artwork)
-    document = pymupdf.open(stream=ReportRenderer().render_pdf(report), filetype="pdf")
-    assert any("Artwork proof" in page.get_text() for page in document)
-    assert any("ArtworkProof" in font[3] for page in document for font in page.get_fonts())
-    assert any(url.startswith("data:font/woff2;") for url in fetched)
-    assert data_uri(artwork) in fetched
-    assert not any(page.get_images() for page in document)  # Artwork stays vector.
-    spans = [
-        span
-        for page in document
-        for block in page.get_text("dict")["blocks"]
-        if block["type"] == 0
-        for line in block["lines"]
-        for span in line["spans"]
-    ]
-    assert any("Artwork proof" in span["text"] and span["color"] == 0x123456 for span in spans)
-    # Exported HTML also carries the font definitions for conversion outside this package.
+    report = report_with_artwork(payloads, artwork.replace(b'width="240"', b'width="24mm"', 1))
+    renderer = ReportRenderer()
     standalone = weasyprint.HTML(
-        string=ReportRenderer().render_html(report), url_fetcher=_offline_url_fetcher()
+        string=renderer.render_html(report), url_fetcher=_offline_url_fetcher()
     ).write_pdf()
-    external = pymupdf.open(stream=standalone, filetype="pdf")
-    assert any("ArtworkProof" in font[3] for page in external for font in page.get_fonts())
+    for data in (renderer.render_pdf(report), standalone):
+        with pymupdf.open(stream=data) as pdf:
+            assert not any(
+                "/S /Transparency" in pdf.xref_object(i) for i in range(1, pdf.xref_length())
+            )
+            assert pdf[0].get_text().strip()
+            images = pdf[0].get_images()
+            assert len(images) == 1
+            xref, soft_mask = images[0][:2]
+            assert soft_mask == 0
+            with Image.open(BytesIO(pdf.extract_image(xref)["image"])) as image:
+                assert (0x12, 0x34, 0x56) in image.convert("RGB").get_flattened_data()
 
 
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-16", "utf-16-le", "utf-16-be"])
@@ -287,7 +271,7 @@ def test_read_only_reference_accreditation_artwork(payloads):
     pdf = pymupdf.open(stream=ReportRenderer().render_pdf(report), filetype="pdf")
     assert len(pdf) == 1
     assert pdf[0].get_drawings()
-    assert not pdf[0].get_images()
+    assert pdf[0].get_images()
 
 
 def test_static_selectors_and_escaped_local_resources_are_supported():
