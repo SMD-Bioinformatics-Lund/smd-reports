@@ -120,6 +120,9 @@ p, li { orphans: 3; widows: 3; }
 .black-title .report-document-label, .black-title .report-document-heading h1 { color: #000; }
 .bordered-metadata .report-metadata { border-top: 1px solid var(--report-border); border-bottom: 1px solid var(--report-border); }
 @media print {
+  .report-brand-rule { background: var(--accent); }
+  .detail-flow tr.detail-wide-row { background: var(--tint); }
+  .detail-wide-row > td.report_comment { background: #fff; }
   html, body { background: #fff; }
   .page { width: auto; margin: 0; padding: 0; }
   .report-page-header { display: block; position: running(report-page-header); padding-bottom: 3mm; }
@@ -150,6 +153,12 @@ p, li { orphans: 3; widows: 3; }
 
 .report-image { margin: 8px 0; max-width: 100%; break-inside: avoid; }
 .report-image img { display: block; width: 100%; height: auto; object-fit: contain; }
+
+.report-image .print-artwork { display: none; }
+@media print {
+  .report-image .screen-artwork { display: none; }
+  .report-image .print-artwork { display: block; }
+}
 
 /* Compact matrices retain whole items and share borders between adjacent rows. */
 .compact-caption { margin: 6px 0 3px; break-after: avoid; }

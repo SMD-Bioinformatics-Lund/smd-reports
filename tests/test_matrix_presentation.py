@@ -123,6 +123,14 @@ def test_print_full_width_detail_labels_use_theme_tint(payloads, load, preset, k
     rendered = HTML(
         string=renderer.render_html(report), url_fetcher=_offline_url_fetcher()
     ).render()
+    wide_rows = [
+        box
+        for page in rendered.pages
+        for box in page._page_box.descendants()
+        if box.element is not None and box.element.get("class") == "detail-wide-row"
+    ]
+    assert wide_rows
+    assert all(box.style["background_image"] == (("none", None),) for box in wide_rows)
     labels = [
         box
         for page in rendered.pages

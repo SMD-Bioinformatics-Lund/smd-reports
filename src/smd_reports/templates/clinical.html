@@ -29,7 +29,7 @@
 <body class="report-{{ report.preset_name }} header-{{ layout.header }}{% if layout.repeat_title %} repeat-title{% endif %}{% if layout.black_title %} black-title{% endif %}{% if layout.metadata_borders %} bordered-metadata{% endif %}"><div class="page">
 <div class="report-page-header">{% with brand_instance='print' %}{% include 'components/header.html' %}{% endwith %}{% if layout.repeat_title %}{% include 'components/document_heading.html' %}{% endif %}{% with compact_metadata=true %}{% include 'components/metadata.html' %}{% endwith %}</div>
 <div class="report-page-footer">
-{% if report.branding.accredited and report.branding.accreditation_logo %}<img class="accreditation" src="{{ report.branding.accreditation_logo|image_uri }}" alt="{{ report.branding.accreditation_label|ui }}">{% endif %}
+{% if report.branding.accredited and report.branding.accreditation_logo %}<img class="accreditation" src="{{ print_image(report.branding.accreditation_logo|image_uri, report.branding.accreditation_logo_width_mm, report.footer_height_mm - 9) }}" alt="{{ report.branding.accreditation_label|ui }}">{% endif %}
 </div>
 <div class="report-page-number-footer">{% include 'components/versions.html' %}<span class="page-number"></span></div>
 <div class="report-screen-brand">{% with brand_instance='screen' %}{% include 'components/header.html' %}{% endwith %}</div>
