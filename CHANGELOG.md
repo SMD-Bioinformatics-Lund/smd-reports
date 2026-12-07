@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Use solid backgrounds and opaque logo and plot images in print to avoid PDF transparency groups.
+
 ## 0.7.0
 
 - Support row spans in finding grids alongside column spans.

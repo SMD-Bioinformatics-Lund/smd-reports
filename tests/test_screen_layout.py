@@ -159,6 +159,9 @@ def test_browser_full_width_labels_keep_the_theme_background(
                 for style in styles:
                     expected = tuple(int(style["tint"][i : i + 2], 16) for i in [1, 3, 5])
                     assert style["background"] == f"rgb{expected}"
-                    assert style["value"] == "rgba(0, 0, 0, 0)"
+                    expected_value = (
+                        "rgb(255, 255, 255)" if media == "print" else "rgba(0, 0, 0, 0)"
+                    )
+                    assert style["value"] == expected_value
         finally:
             browser.close()

@@ -779,7 +779,7 @@ column and a value cell spanning the other four.
   </tbody>
 </table>
 
-See the [rendered example PDF](https://github.com/SMD-Bioinformatics-Lund/smd-reports/blob/v0.7.0/examples/rendered/custom.pdf)
+See the [rendered example PDF](https://github.com/SMD-Bioinformatics-Lund/smd-reports/blob/v0.7.1/examples/rendered/custom.pdf)
 for the themed heading and label cells.
 
 ## Summary, description and references

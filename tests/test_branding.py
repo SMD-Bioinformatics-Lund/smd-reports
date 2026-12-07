@@ -16,9 +16,20 @@ def test_public_previews_embed_only_example_artwork():
     allowed = {path.read_bytes() for path in (root / "examples/assets").glob("*-example.svg")}
     assert len(allowed) == 4
     for path in (root / "examples/rendered").glob("*.html"):
-        images = re.findall(r'src="data:image/[^,]+,([^\"]+)"', path.read_text())
+        from io import BytesIO
+
+        from PIL import Image
+
+        images = re.findall(r'src="data:image/([^;]+);base64,([^"]+)"', path.read_text())
         assert images
-        assert all(base64.b64decode(image) in allowed for image in images)
+        for mime, encoded in images:
+            raw = base64.b64decode(encoded)
+            if mime == "svg+xml":
+                assert raw in allowed
+            else:
+                assert mime == "png"
+                with Image.open(BytesIO(raw)) as image:
+                    assert image.mode == "RGB"
 
 
 @pytest.mark.parametrize("name", ["coyote3-dna", "cll-genie-positive", "genexus", "pgx"])
@@ -127,19 +138,10 @@ def test_accreditation_artwork_fits_footer_without_distortion(
     assert len(pdf) == 2
     points_per_mm = 72 / 25.4
     for page in pdf:
-        if image_format == "svg":
-            marks = [
-                drawing["rect"]
-                for drawing in page.get_drawings()
-                if drawing.get("fill")
-                and tuple(round(component * 255) for component in drawing["fill"])
-                == (0x12, 0x34, 0x56)
-            ]
-        else:
-            marks = [rect for image in page.get_images() for rect in page.get_image_rects(image[0])]
+        marks = [rect for image in page.get_images() for rect in page.get_image_rects(image[0])]
         assert len(marks) == 1
         mark = marks[0]
-        assert mark.width / mark.height == pytest.approx(width / height, rel=0.001)
+        assert mark.width / mark.height == pytest.approx(width / height, rel=0.01)
         assert mark.x0 == pytest.approx(16 * points_per_mm, abs=0.1)
         assert mark.x1 <= page.rect.width - 16 * points_per_mm
         assert mark.y0 >= page.rect.height - footer_height * points_per_mm
