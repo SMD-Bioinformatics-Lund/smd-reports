@@ -24,7 +24,7 @@ Breaxpress uses the shared report format with a sage green theme. The calling ap
 supplies the subtype, sample-type warning and both ROR values. In the example, Analysis
 results and Risk classification use the same themed header style. The risk table groups
 interval rows under merged lymph-node status cells and uses demonstration categories.
-[Breaxpress PDF example](https://github.com/SMD-Bioinformatics-Lund/smd-reports/blob/v0.7.1/examples/rendered/breaxpress.pdf)
+[Breaxpress PDF example](https://github.com/SMD-Bioinformatics-Lund/smd-reports/blob/v0.8.0/examples/rendered/breaxpress.pdf)
 
 The Coyote3 DNA example places the genome-wide CNV profile on a separate page after the
 conclusion and before the detailed findings. The profile is an `image` section in the JSON;

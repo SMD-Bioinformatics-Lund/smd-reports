@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.1
+## 0.8.0
 
 - Use solid backgrounds and opaque logo and plot images in print to avoid PDF transparency groups.
 
